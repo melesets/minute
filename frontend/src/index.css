@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === ROOT VARIABLES === */
+:root {
+  --paper-cream: #FFFEF5;
+  --paper-cream-dark: #FDF8E8;
+  --rule-blue: #B8CCE0;
+  --rule-blue-light: #D4E2F0;
+  --margin-red: #E0A0A0;
+  --line-height: 32px;
+}
+
+/* === FONT SETUP === */
+/* Chiret (ጭረት) handwriting Amharic font - drop the font file into
+   frontend/public/fonts/ next to this stylesheet. The @font-face url
+   matches the file name below (example: Chiret-Regular.ttf). */
+@font-face {
+  font-family: 'Chiret';
+  src: url('/fonts/Chiret.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  font-family: 'Noto Sans Ethiopic', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f5f7fa;
+}
+
+.font-ethiopic {
+  font-family: 'Chiret', 'Noto Sans Ethiopic', sans-serif;
+}
+
+.font-sans {
+  font-family: 'Inter', sans-serif;
+}
+
+/* === MINUTE BOOK RULED LINES === */
+.minute-book-page {
+  background-color: var(--paper-cream);
+  padding: 40px 32px 40px 32px;
+  min-height: 297mm;
+  position: relative;
+}
+
+.minute-book-lines {
+  background-image:
+    /* Left margin line */
+    linear-gradient(90deg, transparent 0px, var(--margin-red) 0px, var(--margin-red) 2px, transparent 2px),
+    /* Horizontal ruled lines */
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 31px,
+      var(--rule-blue) 31px,
+      var(--rule-blue) 32px
+    );
+  background-size: 100% 100%;
+  background-position: 0 0;
+  line-height: var(--line-height);
+  padding: 0 16px 16px 20px;
+  min-height: 500px;
+  caret-color: #2149b5;
+  color: #2149b5;
+}
+
+/* === PRINT STYLES === */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm 20mm 20mm;
+  }
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .minute-book-page {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    min-height: auto;
+    page-break-inside: avoid;
+  }
+  .minute-book-lines {
+    min-height: auto;
+  }
+}
+
+/* === GLASSMORPHISM === */
+.glass-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+}
+
+.dark-glass-card {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+/* === ANIMATIONS === */
+@keyframes recording-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.3); }
+}
+.recording-pulse { animation: recording-pulse 1.5s ease-in-out infinite; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-blink { animation: blink 1s step-end infinite; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in 0.3s ease-out; }
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-down { animation: slide-down 0.3s ease-out; }
+
+@keyframes sound-bar-1 {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+@keyframes sound-bar-2 {
+  0%, 100% { height: 8px; }
+  50% { height: 20px; }
+}
+@keyframes sound-bar-3 {
+  0%, 100% { height: 12px; }
+  50% { height: 6px; }
+}
+.animate-sound-bar-1 { animation: sound-bar-1 0.8s ease-in-out infinite; }
+.animate-sound-bar-2 { animation: sound-bar-2 0.6s ease-in-out infinite; }
+.animate-sound-bar-3 { animation: sound-bar-3 1s ease-in-out infinite; }
+
+/* === GRADIENT TEXT === */
+.gradient-text {
+  background: linear-gradient(135deg, #0D7C3D, #059669, #0ea5e9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === CUSTOM SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* === SELECTION COLOR === */
+::selection {
+  background-color: rgba(13, 124, 61, 0.15);
+  color: inherit;
+}
+
+/* === FOCUS STYLES === */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(13, 124, 61, 0.1);
+}
+
+/* === TRANSITIONS === */
+.glass-card, .dark-glass-card, input, select, textarea {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* === MOBILE TOUCH TARGETS === */
+@media (max-width: 768px) {
+  .glass-card button, .sidebar button, nav a, .dashboard button {
+    min-height: 44px;
+  }
+  .minute-book-page {
+    padding: 16px !important;
+  }
+}

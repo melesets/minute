@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: minute_book_db
+    environment:
+      POSTGRES_DB: minute_book
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d minute_book"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - minute-book-network
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: minute_book_backend
+    environment:
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: minute_book
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: adare-hospital-minute-book-secret-key-2024
+      SPEECH_SERVICE_URL: ws://speech-service:8000/ws/transcribe
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "3001:3001"
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - minute-book-network
+    restart: unless-stopped
+
+  speech-service:
+    build: ./speech-service
+    container_name: minute_book_speech
+    environment:
+      WHISPER_MODEL: small
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - whisper_models:/root/.cache/huggingface
+    networks:
+      - minute-book-network
+    restart: unless-stopped
+    # Uncomment the below lines if you have an NVIDIA GPU and installed nvidia-container-toolkit
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: minute_book_frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - minute-book-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  backend_uploads:
+  whisper_models:
+
+networks:
+  minute-book-network:
+    driver: bridge
