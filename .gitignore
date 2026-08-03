@@ -8,3 +8,10 @@ __pycache__/
 *.pyc
 .venv/
 postgres_data/
+models/
+speech-service/models/
+**/models/
+*.bin
+*.onnx
+*.safetensors
+*.gguf
